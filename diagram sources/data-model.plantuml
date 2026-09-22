@@ -1,0 +1,98 @@
+@startuml TCS Data model
+class VTSDigitalInformationMessage
+VTSDigitalInformationMessage : string journeyId
+VTSDigitalInformationMessage : MRN portCallId
+VTSDigitalInformationMessage : MRN vesselId
+VTSDigitalInformationMessage : string gml:id
+VTSDigitalInformationMessage : string referenceMessageId
+VTSDigitalInformationMessage : dateTime reportedAt
+VTSDigitalInformationMessage : MRN reportedBy
+VTSDigitalInformationMessage : string comment
+VTSDigitalInformationMessage : URN incomingVoyage
+VTSDigitalInformationMessage : URN outgoingVoyage
+VTSDigitalInformationMessage : ClearanceMessage clearanceMessage
+VTSDigitalInformationMessage : InformationMessage informationMessage
+
+class TrafficClearanceMessage {
+    enum subjectOfCommunication 
+    enum messageStatus
+    dateTime effectiveTime
+    string windowBefore
+    string windowAfter
+    decimal draftOrDraught
+    decimal airDraft
+    VTSLocation affectedArea
+}
+
+class InformationMessage
+InformationMessage : enum messageMarker
+InformationMessage : SpatialAttribute geometry
+InformationMessage : dateTime timeStart
+InformationMessage : dateTime timeEnd
+InformationMessage : string[] mediaAttachment
+InformationMessage : Form form
+InformationMessage : string informationMessage
+
+VTSDigitalInformationMessage "1" *-- "0..2" TrafficClearanceMessage
+VTSDigitalInformationMessage "1" *-- "0..1" InformationMessage
+TrafficClearanceMessage -- subjectOfCommunication
+InformationMessage -- messageMarker
+VTSDigitalInformationMessage -- messageStatus
+InformationMessage "1" *-- "0..1" Form
+
+class VTSLocation
+VTSLocation : URN locationURN
+VTSLocation : SpatialAttribute geometry
+VTSLocation : enum locationDirection
+
+TrafficClearanceMessage "1" *-- "1..2" VTSLocation
+VTSLocation -- locationDirection
+
+class Form
+Form : Input input
+Form : Label label
+Form : TextArea textarea
+Form : Select select
+Form : DataList datalist
+Form : Option option
+
+enum subjectOfCommunication {
+1 Arrival Anchoring Operation
+2 Arrival Berth
+3 Arrival Portarea
+4 Arrival Vtsarea
+5 Departure Anchoring Operation
+6 Departure Berth
+7 Departure Portarea
+8 Departure Vtsarea
+9 Pilotage
+10 Port Visit
+11 Ready To Sail Operation
+}
+
+enum messageMarker {
+1 Instruction
+2 Advice
+3 Warning
+4 Information
+5 Question
+6 Answer
+7 Request
+8 Intention
+}
+
+enum messageStatus
+messageStatus : 1 Requested
+messageStatus : 2 Required
+messageStatus : 3 Confirmed
+messageStatus : 4 Denied
+messageStatus : 5 Cancelled
+
+enum locationDirection {
+1 From
+2 To    
+}
+
+hide methods
+hide circle
+@enduml
